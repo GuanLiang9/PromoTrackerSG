@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Bookmark } from "lucide-react";
+import { animate } from "motion/mini";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { toggleSaved } from "@/lib/promotions/actions";
@@ -22,6 +23,18 @@ export function SavedButton({
   const [error, setError] = React.useState<string | null>(null);
 
   React.useEffect(() => setSaved(initialSaved), [initialSaved]);
+
+  // Small "pop" when a promotion becomes saved. Skipped on first render and with Reduce Motion.
+  const iconRef = React.useRef<SVGSVGElement>(null);
+  const wasSaved = React.useRef(saved);
+  React.useEffect(() => {
+    if (saved && !wasSaved.current && iconRef.current) {
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        animate(iconRef.current, { transform: ["scale(1)", "scale(1.35)", "scale(1)"] }, { duration: 0.3 });
+      }
+    }
+    wasSaved.current = saved;
+  }, [saved]);
 
   function onClick(e: React.MouseEvent) {
     e.preventDefault();
@@ -67,6 +80,7 @@ export function SavedButton({
       disabled={pending}
     >
       <Bookmark
+        ref={iconRef}
         className={cn(
           "h-5 w-5",
           saved ? "fill-primary text-primary" : "text-muted-foreground",
